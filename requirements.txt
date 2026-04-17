@@ -1,0 +1,7 @@
+numpy>=1.24
+opencv-contrib-python-headless>=4.8
+rembg>=2.0.50
+imageio>=2.34
+Pillow>=10.0
+onnxruntime>=1.17
+streamlit>=1.37
