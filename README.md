@@ -1,61 +1,113 @@
 # Water World Demo
 
-Полностью автономная папка для демонстрации `Sketch Factory: Water World`.
+Water World Demo is a self-contained Streamlit application for turning a photographed coloring sheet into a short animated GIF.
 
-Внутри уже есть всё нужное для запуска и отправки заказчику:
-- `app.py` — Streamlit-приложение;
-- `src/animate_fish.py` — единый pipeline-файл;
-- `inputs/` — встроенные примеры;
-- `ground_truth/` — шаблоны для автоопределения и сегментации;
-- `.streamlit/config.toml` — конфиг интерфейса;
-- `requirements.txt` — зависимости;
-- `app_outputs/` — папка для результатов прогонов.
+The demo is built around three creature classes:
+- fish
+- ray
+- octopus
 
-Важно:
-- ручного выбора существа нет;
-- приложение всегда работает только в режиме `auto-detect from scan`;
-- можно загрузить файл, снять фото с камеры или открыть встроенный пример.
+The application always auto-detects the creature from the scanned page before segmentation and animation.
 
-## Локальный запуск
+## What It Does
 
-Открой терминал внутри папки `water_world_demo` и выполни:
+The pipeline takes a drawing sheet photo, aligns it with ArUco markers, detects the creature type, extracts the colored character from the paper background, and exports an animated GIF together with debug artifacts.
+
+## Demo Features
+
+- Streamlit UI for upload, camera capture, and built-in examples
+- Automatic page alignment from ArUco markers
+- Automatic creature detection from the warped scan
+- Creature-specific animation logic
+- Debug outputs for warped input, masks, segmentation, and manifest metadata
+- Streamlit Community Cloud friendly project layout
+
+## Project Structure
+
+```text
+water_world_demo/
+├── app.py
+├── requirements.txt
+├── .streamlit/
+│   └── config.toml
+├── inputs/
+│   ├── raw_dolphin.jpg
+│   ├── raw_ray.png
+│   └── raw_octopus_clean.png
+├── ground_truth/
+│   └── ... template sheets ...
+└── src/
+    └── animate_fish.py
+```
+
+## How It Works
+
+1. The app receives an uploaded image, a camera capture, or a built-in example.
+2. The pipeline detects four ArUco markers and warps the page into a normalized view.
+3. The warped scan is matched against template sheets to infer the creature class.
+4. The character is segmented from the paper background.
+5. A creature-specific deformation model generates animation frames.
+6. The frames are exported as a GIF and saved together with debug artifacts.
+
+## Requirements
+
+- Python 3.10 or newer is recommended
+- A camera or uploaded image of a printed sheet with visible ArUco markers
+- Enough local memory for OpenCV, `rembg`, and `onnxruntime`
+
+## Local Run
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Что проверено
+Open the local Streamlit URL in your browser after startup.
 
-Папка протестирована как автономная сборка:
-- `raw_dolphin.jpg` определяется как `fish`
-- `raw_ray.png` определяется как `ray`
-- `raw_octopus_clean.png` определяется как `octopus`
+## Built-in Test Inputs
 
-## Деплой на Streamlit Community Cloud
+The repository ships with example inputs that should resolve to the following classes:
 
-Есть 2 удобных варианта.
+- `raw_dolphin.jpg` -> `fish`
+- `raw_ray.png` -> `ray`
+- `raw_octopus_clean.png` -> `octopus`
 
-### Вариант 1. Отдельный репозиторий под демо
+## Automated Checks
 
-Самый удобный путь:
-- создать новый GitHub-репозиторий;
-- положить в него содержимое папки `water_world_demo` в корень;
-- в Streamlit Community Cloud указать:
-  - Main file: `app.py`
-  - Requirements file: `requirements.txt`
+The repository includes lightweight unit tests for animation frame generation and background composition.
 
-### Вариант 2. Демо лежит внутри большого репозитория
+Run them locally with:
 
-Если выкладываешь весь проект целиком, укажи:
+```bash
+python -m unittest discover -s tests
+```
+
+## Streamlit Community Cloud Deployment
+
+If this project is pushed as its own repository, use:
+
+- Main file: `app.py`
+- Requirements file: `requirements.txt`
+
+If this project lives inside a larger repository, point Streamlit to:
+
 - Main file: `water_world_demo/app.py`
 - Requirements file: `water_world_demo/requirements.txt`
 
-## Камера на телефоне
+## Current Limitations
 
-Режим `Take photo` работает и на телефоне. Для этого:
-- открой ссылку на Streamlit-приложение в браузере телефона;
-- разреши доступ к камере;
-- сфотографируй лист прямо из интерфейса.
+- The alignment stage expects four visible ArUco markers on the sheet
+- The demo is optimized for the three bundled creature classes only
+- Segmentation quality depends on photo quality, shadows, and marker visibility
+- The pipeline is still implemented as one large module in `src/animate_fish.py`
 
-На Streamlit Community Cloud это обычно работает лучше, чем на локальном `http://localhost`.
+## Why This Repository Looks the Way It Does
+
+This repository is intentionally packaged as a portable demo build:
+
+- source code
+- built-in input samples
+- template sheets
+- Streamlit configuration
+
+Generated outputs are written to `app_outputs/` and are ignored by Git.

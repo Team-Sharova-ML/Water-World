@@ -122,9 +122,9 @@ def render_outputs(result: dict[str, object]) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Sketch Factory V8 Demo", page_icon="🌊", layout="wide")
+    st.set_page_config(page_title="Water World Demo", page_icon="🌊", layout="wide")
 
-    st.title("Sketch Factory: Water World V8")
+    st.title("Water World Demo")
     st.caption(
         "Upload a coloring sheet or take a photo. "
         "Creature type is always auto-detected from the scan before animation."

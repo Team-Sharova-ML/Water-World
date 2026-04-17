@@ -1,15 +1,12 @@
 """
-Final self-contained Sketch Factory pipeline for the Streamlit V8 demo.
+Core pipeline for the public Water World demo.
 
-What this file includes:
-1. One complete pipeline module instead of separate experimental versions.
-2. ArUco-based page alignment with the same landscape normalization used in the PoC.
-3. Auto-detection of creature type from the warped scan: fish, ray, or octopus.
-4. Creature-specific procedural animation.
-5. Stable segmentation strategy:
-   - fish / ray: template-guided GrabCut
-   - octopus: ECC-registered silhouette cutout
-6. Unicode-safe OpenCV I/O for Windows and Streamlit deployment friendliness.
+This module includes:
+1. ArUco-based page alignment for photographed sheets.
+2. Auto-detection of creature type from the warped scan.
+3. Creature-specific procedural animation.
+4. Segmentation strategies for fish, ray, and octopus.
+5. Unicode-safe OpenCV I/O for Windows and Streamlit deployment.
 """
 
 from __future__ import annotations
@@ -23,7 +20,6 @@ from typing import Any
 import cv2
 import imageio.v2 as imageio
 import numpy as np
-from rembg import remove
 
 
 ARUCO_DICTIONARIES = (
@@ -39,9 +35,9 @@ DEFAULT_INPUTS = {
     "octopus": "raw_octopus_clean.png",
 }
 TEMPLATE_FILENAMES = {
-    "fish": "Дельфин.png",
-    "ray": "Скат.png",
-    "octopus": "Осьминог.png",
+    "fish": "dolphin.png",
+    "ray": "ray.png",
+    "octopus": "octopus.png",
 }
 CREATURE_TYPES = ("fish", "ray", "octopus")
 
@@ -107,7 +103,7 @@ def resolve_input_path(input_arg: str | None, inputs_dir: Path, creature: str) -
 
 
 def resolve_template_path(project_root: Path, creature: str) -> Path:
-    template_dir = project_root / "ground_truth" / "Рисунки тесты" / "Шаблоны"
+    template_dir = project_root / "ground_truth" / "test_drawings" / "templates"
     template_path = template_dir / TEMPLATE_FILENAMES[creature]
     if not template_path.exists():
         raise FileNotFoundError(f"Template not found for creature '{creature}': {template_path}")
@@ -394,6 +390,8 @@ def iterate_template_variants(template_bgr: np.ndarray) -> list[np.ndarray]:
 
 
 def remove_background_with_rembg(warped_bgr: np.ndarray, output_path: Path, padding: int = 20) -> np.ndarray:
+    from rembg import remove
+
     success, encoded_png = cv2.imencode(".png", warped_bgr)
     if not success:
         raise RuntimeError("Failed to encode the warped image before background removal.")
@@ -1095,7 +1093,7 @@ def run_pipeline(
             assets[key] = str(path)
 
     manifest = {
-        "pipeline_version": "streamlit_v8_monolith",
+        "pipeline_version": "water_world_demo_v1",
         "input_image": str(input_path),
         "requested_creature": requested_creature,
         "creature": creature,
@@ -1132,7 +1130,7 @@ def run_pipeline(
 def parse_args() -> argparse.Namespace:
     project_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(
-        description="Final self-contained Sketch Factory pipeline for the Streamlit V8 demo."
+        description="Core pipeline for the Water World demo."
     )
     parser.add_argument("--input", type=str, default=None, help="Path to the input photo.")
     parser.add_argument("--inputs-dir", type=Path, default=project_root / "inputs", help="Directory containing raw inputs.")
